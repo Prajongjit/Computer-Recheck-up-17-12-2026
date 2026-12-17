@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบจัดการคอมพิวเตอร์ - Burapa Power Plant Project</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--primary:#1d4ed8;--primary-d:#1e40af;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--head:#eef2f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--text:#e5e7eb;--muted:#94a3b8;--line:#334155;--primary:#60a5fa;--primary-d:#93c5fd;--ok:#4ade80;--ok-bg:#14532d;--warn:#fbbf24;--warn-bg:#422006;--danger:#f87171;--head:#273449}}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font,"Sarabun","Tahoma","Segoe UI",sans-serif);background:var(--bg);color:var(--text);font-size:var(--fs-base,15px)}
+header{position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.18);background:var(--nav,var(--primary));color:var(--nav-fg,#fff);padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:calc(var(--fs-h,12pt)*1.25)}header small{opacity:.85}
+main{max-width:1250px;margin:0 auto;padding:20px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px}
+button:hover{border-color:var(--primary)}
+button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+button.primary:hover{background:var(--primary-d)}
+button.danger{color:var(--danger)}
+button.sm{padding:4px 10px;font-size:13px}
+header button{background:rgba(255,255,255,.15);color:inherit;border-color:rgba(255,255,255,.45)}
+header button.primary{background:#fff;color:#1d4ed8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--gap,14px);margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius,12px);box-shadow:var(--shadow,none);padding:16px 18px}
+.stat{display:flex;align-items:center;gap:14px}.stat .n{font-size:var(--fs-stat,27pt);font-weight:700;line-height:1.1}.stat .l{color:var(--muted)}
+.stat.ok .n{color:var(--ok)}.stat.warn .n{color:var(--warn)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;background:var(--primary)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius,12px);box-shadow:var(--shadow,none);margin-bottom:18px;overflow:hidden}
+.panel h2{margin:0;padding:12px 18px;font-size:var(--fs-h,12pt);color:var(--head-text,inherit);border-bottom:1px solid var(--line);background:var(--head)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);width:100%}
+.toolbar input[type=search]{max-width:320px}.toolbar select{width:auto}
+.chips{display:flex;gap:6px}.chips button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.spacer{flex:1}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:var(--tbl-fs,inherit);color:var(--tbl-fg,inherit)}
+th,td{padding:var(--pad-y,9px) var(--pad-x,12px);text-align:left;border-bottom:calc(var(--lw,1px)*var(--h-on,1)) solid var(--tbl-line,var(--line));border-right:calc(var(--lw,1px)*var(--v-on,0)) solid var(--tbl-line,var(--line));vertical-align:top}
+th:last-child,td:last-child{border-right:0}
+th{background:var(--th-bg,var(--head));color:var(--th-fg,inherit);font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:var(--row-alt,transparent)}
+tbody tr:hover{background:var(--head)}
+tfoot td{font-weight:700;background:var(--head)}
+#sumTable td:nth-child(n+2),#sumTable th:nth-child(n+2){text-align:center}
+td.num,th.num{text-align:center}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.87em;white-space:nowrap}
+.badge.free{background:var(--ok-bg);color:var(--ok)}.badge.used{background:var(--warn-bg);color:var(--warn)}
+.tag{display:inline-block;background:var(--head);border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:.8em;margin:1px 2px 1px 0}
+.muted{color:var(--muted)}.small{font-size:.87em}
+.actions{white-space:nowrap}.actions button{margin-right:4px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+dialog{border:none;border-radius:14px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px}
+dialog h3{margin:0 0 14px;color:var(--head-text,inherit)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+label input,label select,label textarea{margin-top:4px;color:var(--text)}
+.progs{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 12px}
+.progs label{display:flex;align-items:center;gap:5px;margin:0;color:var(--text);font-size:14px}.progs input{width:auto;margin:0}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-bottom:6px}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.ico{flex:none;width:var(--ico,44px);height:var(--ico,44px);border-radius:var(--ico-r,12px);display:grid;place-items:center;color:var(--c,var(--primary));background:color-mix(in srgb,currentColor 15%,transparent)}
+.ico svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat .ico{--c:var(--primary)}.stat.warn .ico{--c:var(--warn)}.stat.ok .ico{--c:var(--ok)}
+html[data-ico="mono"] .stat .ico{color:var(--ico-mono)}
+.hlbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--card);border:1px solid var(--primary);border-radius:var(--radius,12px);padding:10px 14px;margin-bottom:12px}
+.hlbar[hidden]{display:none}.hlbar label{display:flex;align-items:center;gap:6px}.hlbar input[type=color]{width:40px;height:28px;padding:0}.hlbar select{width:auto}.hlck input{width:auto}
+.hlsw{display:inline-flex;gap:4px}.hlsw i{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);cursor:pointer;display:inline-block}
+body.hl-on [data-tbl] td,body.hl-on [data-tbl] th{cursor:crosshair}
+body.hl-on [data-tbl] button{pointer-events:none;opacity:.6}
+#printArea{display:none}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ body>*:not(#printArea){display:none!important}
+ body{background:#fff!important;color:#000!important}
+ #printArea{display:block!important;font-family:"Sarabun","Tahoma",sans-serif;font-size:10pt;color:#000}
+ #printArea,#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:4px}
+ .pr-stamp{text-align:right;font-size:9.5pt;color:#333;white-space:nowrap}.pr-stamp b{display:block;font-size:11pt;color:#000}
+ #printArea h1{font-size:16pt;margin:0 0 2px;color:var(--pr-title,#000)}#printArea p{margin:2px 0 8px;color:#333}
+ #printArea table{width:100%;border-collapse:collapse}
+ #printArea th,#printArea td{border:1px solid #888!important;padding:3px 6px!important;background:#fff!important;color:#000!important;font-size:9.5pt!important}
+ #printArea th{background:var(--pr-th,#e8e8e8)!important;color:var(--pr-thfg,#000)!important}
+ #printArea tr{break-inside:avoid}
+}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ระบบจัดการคอมพิวเตอร์</h1><small>Computer Plan - J.2651-1-C (Burapa Power Plant Project)</small></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="primary" id="btnAdd">+ เพิ่มเครื่อง</button>
+    <button id="btnCsv">ส่งออก CSV</button>
+    <button id="btnXlsx">ส่งออก Excel</button>
+    <button id="btnPdf">ส่งออก PDF</button>
+    <button id="btnReset">รีเซ็ตเป็นข้อมูลเริ่มต้น</button>
+  </div>
+</header>
+<main>
+  <section class="cards" id="cards"></section>
+
+  <section class="panel">
+    <h2>สรุปผลรวม</h2>
+    <div class="tw" data-tbl="sum"><table id="sumTable"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>สรุปตามแผนก</h2>
+    <div class="tw" data-tbl="dept"><table id="deptTable"></table></div>
+    <div id="quickColors"></div>
+  </section>
+
+  <div class="tabs">
+    <button id="tabMachines" class="active">รายการเครื่อง</button>
+    <button id="tabUsers">รายชื่อผู้ใช้งาน</button>
+  </div>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="ค้นหาชื่อพนักงานหรือหมายเลขเครื่อง...">
+    <div class="chips" id="chips">
+      <button data-f="all" class="active">ทั้งหมด</button>
+      <button data-f="free">เครื่องว่าง</button>
+      <button data-f="used">มีคนจอง</button>
+    </div>
+    <select id="deptSel"></select>
+    <button type="button" id="btnHl">🖍 ไฮไลต์สี</button>
+    <span class="spacer"></span>
+    <span class="muted small" id="count"></span>
+  </div>
+  <div class="hlbar" id="hlBar" hidden>
+    <b>🖍 ไฮไลต์สี</b>
+    <label>สี <input type="color" id="hlColor" value="#fde047"></label>
+    <span class="hlsw" id="hlSw"></span>
+    <label>ขอบเขต <select id="hlScope"><option value="cell">เซลล์</option><option value="row">แถว</option><option value="col">คอลัมน์</option></select></label>
+    <label class="hlck"><input type="checkbox" id="hlErase"> ยางลบ</label>
+    <button type="button" id="hlClear">ล้างทั้งหมด</button>
+    <button type="button" class="primary" id="hlDone">เสร็จสิ้น</button>
+    <span class="muted small">คลิกที่เซลล์ / แถว / หัวคอลัมน์ในตารางเพื่อลงสี</span>
+  </div>
+
+  <section class="panel"><div class="tw" id="view" data-tbl="machines"></div></section>
+  <p class="muted small">ข้อมูลถูกเก็บในเบราว์เซอร์เครื่องนี้ (localStorage) ถ้าจะใช้ต่อเครื่องอื่นให้ส่งออก CSV</p>
+</main>
+
+<dialog id="dlgEdit">
+  <form method="dialog" id="fEdit" novalidate>
+    <h3 id="editTitle">เพิ่มเครื่อง</h3>
+    <div class="grid2">
+      <label>รหัสทรัพย์สิน *<input id="eAsset" placeholder="A-153xxx" required></label>
+      <label>ประเภท<select id="eType"><option>PC</option><option>Notebook</option></select></label>
+      <label>Monitor<input id="eMon"></label>
+      <label>UPS<input id="eUps"></label>
+      <label>แผนก<input id="eDept" list="deptList"></label>
+    </div>
+    <div class="small muted">โปรแกรมเพิ่มเติม</div>
+    <div class="progs" id="eProgs"></div>
+    <div class="grid2">
+      <label>ผู้ใช้งาน (เว้นว่าง = เครื่องว่าง)<input id="eUser" list="userList"></label>
+      <label>ตำแหน่ง<input id="ePos"></label>
+      <label>อีเมล<input id="eEmail"></label>
+    </div>
+    <label>หมายเหตุ<textarea id="eNote" rows="2"></textarea></label>
+    <div class="err" id="eErr"></div>
+    <div class="foot"><button type="button" id="eCancel">ยกเลิก</button><button type="submit" class="primary">บันทึก</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgRes">
+  <form method="dialog" id="fRes" novalidate>
+    <h3 id="resTitle">จองเครื่อง</h3>
+    <label>ชื่อพนักงาน *<input id="rUser" list="userList" required autocomplete="off"></label>
+    <div class="grid2">
+      <label>ตำแหน่ง<input id="rPos"></label>
+      <label>อีเมล<input id="rEmail"></label>
+    </div>
+    <label>หมายเหตุ<textarea id="rNote" rows="2"></textarea></label>
+    <div class="err" id="rErr"></div>
+    <div class="foot"><button type="button" id="rCancel">ยกเลิก</button><button type="submit" class="primary">ยืนยันการจอง</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPdf">
+  <form method="dialog" id="fPdf" novalidate>
+    <h3>ส่งออก PDF</h3>
+    <label>หัวข้อรายงาน<input id="pTitle" maxlength="120"></label>
+    <div class="grid2">
+      <label>สีหัวข้อ<input type="color" id="pColor" value="#1d4ed8" style="height:36px;padding:2px"></label>
+      <label>สีพื้นหัวตาราง<input type="color" id="pTh" value="#e8e8e8" style="height:36px;padding:2px"></label>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" id="pStamp" checked style="width:auto;margin:0"> แสดงวันที่และเวลาปัจจุบันที่มุมขวาบน</label>
+    <p class="muted small">กด "สร้าง PDF" แล้วเลือกปลายทางเป็น Save as PDF ในหน้าต่างพิมพ์</p>
+    <div class="foot"><button type="button" id="pCancel">ยกเลิก</button><button type="submit" class="primary">สร้าง PDF</button></div>
+  </form>
+</dialog>
+<div id="printArea"></div>
+<datalist id="deptList"></datalist>
+<datalist id="userList"></datalist>
+
+<script>
+(function(){
+"use strict";
+var KEY="computer_manager_v1";
+var PROGRAMS=["Foxit Phantom PDF","MS Access","Auto Cad","Asset Management","Stock Control","Payroll","Time Attendance","REU","MR Offline","MS Excel"];
+var DEFAULT=[{"asset": "A-153070", "type": "PC", "mon": "A-153107", "ups": "A-153156", "dept": "OE&Document", "progs": ["Foxit Phantom PDF", "Auto Cad", "MS Excel"], "user": "นางสาวสุกฤตา เพชรนิล", "pos": "Engineer", "email": "sukritta_ph@opt.stecon.co.th", "note": "", "date": ""}, {"asset": "A-153027", "type": "PC", "mon": "A-153099", "ups": "A-153134", "dept": "OE&Document", "progs": ["Foxit Phantom PDF", "MS Excel"], "user": "นางสาวสุภาวดี ศรีลาชม", "pos": "Engineer", "email": "", "note": "ย้ายไป J.2641-0-C", "date": ""}, {"asset": "A-153029", "type": "PC", "mon": "A-153100", "ups": "A-153139", "dept": "OE&Document", "progs": ["Foxit Phantom PDF", "MS Excel"], "user": "นางสาวสุภาวดี ศรีลาชม", "pos": "Engineer", "email": "", "note": "ย้ายไป J.2641-0-C", "date": ""}, {"asset": "A-138747", "type": "Notebook", "mon": "", "ups": "", "dept": "Training", "progs": [], "user": "นางสาวสุภาวดี", "pos": "Training", "email": "", "note": "", "date": ""}, {"asset": "A-153071", "type": "PC", "mon": "A-153104", "ups": "A-153157", "dept": "Civil", "progs": ["Auto Cad"], "user": "นายเจษฎา สุขเสาร์", "pos": "Engineer", "email": "chetsada_su@opt.stecon.co.th", "note": "คนใหม่", "date": ""}, {"asset": "A-153030", "type": "PC", "mon": "A-153084", "ups": "A-153126", "dept": "Civil", "progs": [], "user": "นายธีรเชษฐ์ ปรีดามลวัฒน์", "pos": "Engineer", "email": "", "note": "คนใหม่", "date": ""}, {"asset": "A-153031", "type": "PC", "mon": "A-153098", "ups": "A-153134", "dept": "Civil", "progs": [], "user": "นายธีรเทพ มะเทริน", "pos": "Engineer", "email": "", "note": "คนใหม่", "date": ""}, {"asset": "A-153072", "type": "PC", "mon": "A-153106", "ups": "A-153153", "dept": "Electrical", "progs": ["Auto Cad"], "user": "นางสาวพัชราภรณ์ บุญไชย", "pos": "Engineer", "email": "phatcharaphon_ba@opt.stecon.co.th", "note": "", "date": ""}, {"asset": "A-153073", "type": "PC", "mon": "A-153105", "ups": "A-153154", "dept": "QC Civil", "progs": ["Auto Cad"], "user": "นายศรัณย์ ตันศิริพรภักดี", "pos": "Engineer", "email": "saran_ta@opt.stecon.co.th", "note": "คนใหม่", "date": ""}, {"asset": "A-153036", "type": "PC", "mon": "A-153085", "ups": "A-19174", "dept": "QC Civil", "progs": [], "user": "นายกฤตภาส ใต้ร่มพุทธ", "pos": "Engineer", "email": "", "note": "คนใหม่", "date": ""}, {"asset": "A-153037", "type": "PC", "mon": "A-153097", "ups": "A-153133", "dept": "QC Civil", "progs": [], "user": "นางสาวกนกอร ลีปา", "pos": "Engineer", "email": "", "note": "", "date": ""}, {"asset": "A-153038", "type": "PC", "mon": "A-153087", "ups": "A-153129", "dept": "QC Civil", "progs": ["Foxit Phantom PDF"], "user": "นางสาวจันทร์วลัย รามโพธิ์", "pos": "Document", "email": "", "note": "คนใหม่", "date": ""}, {"asset": "A-153066", "type": "PC", "mon": "A-153086", "ups": "A-153128", "dept": "QC Civil", "progs": ["Auto Cad"], "user": "นายจิรโชติ โพธิ์บุญ", "pos": "Sup./Foreman", "email": "jirachot_pb@stecon.co.th", "note": "", "date": ""}, {"asset": "A-153045", "type": "PC", "mon": "A-153092", "ups": "A-153146", "dept": "Store", "progs": ["Asset Management", "Stock Control"], "user": "นายยงยุทธ ทองแสน", "pos": "Store", "email": "", "note": "", "date": ""}, {"asset": "A-153043", "type": "PC", "mon": "A-153091", "ups": "A-153170", "dept": "Store", "progs": ["Asset Management", "Stock Control"], "user": "นายยงยุทธ ทองแสน", "pos": "Store", "email": "", "note": "", "date": ""}, {"asset": "A-153042", "type": "PC", "mon": "A-153090", "ups": "A-153168", "dept": "Store", "progs": ["Stock Control"], "user": "นายยงยุทธ ทองแสน", "pos": "Store", "email": "", "note": "", "date": ""}, {"asset": "A-153044", "type": "PC", "mon": "A-153093", "ups": "A-153145", "dept": "Store", "progs": ["Stock Control"], "user": "นายยงยุทธ ทองแสน", "pos": "Store", "email": "", "note": "", "date": ""}, {"asset": "A-153130", "type": "PC", "mon": "A-153088", "ups": "A-153130", "dept": "Admin", "progs": ["Payroll", "Time Attendance", "REU", "MR Offline"], "user": "นางหนูเรียง  จันทพิมพ์", "pos": "Admin", "email": "", "note": "", "date": ""}, {"asset": "A-153046", "type": "PC", "mon": "A-153094", "ups": "A-153132", "dept": "Admin", "progs": ["Payroll", "Time Attendance", "REU", "MR Offline"], "user": "นางสาวดาวรุ่ง ขันทอง", "pos": "Admin", "email": "", "note": "", "date": ""}, {"asset": "A-153050", "type": "PC", "mon": "A-153089", "ups": "A-153131", "dept": "Safety", "progs": ["Foxit Phantom PDF"], "user": "นางสาวเชษฐ์ธิดา รามโพธิ", "pos": "Safety Technical", "email": "", "note": "", "date": ""}, {"asset": "A-153032", "type": "PC", "mon": "", "ups": "", "dept": "Civil", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153033", "type": "PC", "mon": "", "ups": "", "dept": "Civil", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153034", "type": "PC", "mon": "", "ups": "", "dept": "Electrical", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153035", "type": "PC", "mon": "", "ups": "", "dept": "Mechanical", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153039", "type": "PC", "mon": "", "ups": "", "dept": "QC Civil", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153040", "type": "PC", "mon": "", "ups": "", "dept": "QC Mech", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153041", "type": "PC", "mon": "", "ups": "", "dept": "QC Mech", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153047", "type": "PC", "mon": "", "ups": "", "dept": "Admin", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153049", "type": "PC", "mon": "", "ups": "", "dept": "Admin", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153051", "type": "PC", "mon": "", "ups": "", "dept": "Safety", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153052", "type": "PC", "mon": "", "ups": "", "dept": "Safety", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153026", "type": "PC", "mon": "", "ups": "", "dept": "OE&Document", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153028", "type": "PC", "mon": "", "ups": "", "dept": "OE&Document", "progs": [], "user": "", "pos": "", "email": "", "note": "", "date": ""}, {"asset": "A-153067", "type": "PC", "mon": "", "ups": "", "dept": "QC Civil", "progs": ["Auto Cad"], "user": "", "pos": "", "email": "", "note": "เครื่องที่มีโปรแกรม Auto Cad", "date": ""}, {"asset": "A-153068", "type": "PC", "mon": "", "ups": "", "dept": "Mechanical", "progs": ["Auto Cad"], "user": "", "pos": "", "email": "", "note": "เครื่องที่มีโปรแกรม Auto Cad", "date": ""}, {"asset": "A-153069", "type": "PC", "mon": "", "ups": "", "dept": "OE&Document", "progs": ["Auto Cad"], "user": "", "pos": "", "email": "", "note": "เครื่องที่มีโปรแกรม Auto Cad", "date": ""}];
+
+var machines=load();
+var state={tab:"machines",filter:"all",dept:"",q:""};
+var editing=null,reserving=null;
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s){var d=JSON.parse(s);if(Array.isArray(d))return d;}}catch(e){}
+  return clone(DEFAULT);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(machines));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function isUsed(m){return !!(m.user&&m.user.trim());}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function depts(){var s={};machines.forEach(function(m){if(m.dept)s[m.dept]=1;});return Object.keys(s).sort();}
+function users(){var s={};machines.forEach(function(m){if(isUsed(m))s[m.user.trim()]=1;});return Object.keys(s).sort();}
+
+/* ---------- filtering ---------- */
+function filtered(){
+  var q=state.q.trim().toLowerCase();
+  return machines.filter(function(m){
+    if(state.filter==="free"&&isUsed(m))return false;
+    if(state.filter==="used"&&!isUsed(m))return false;
+    if(state.dept&&m.dept!==state.dept)return false;
+    if(q){
+      var hay=[m.asset,m.user,m.mon,m.ups,m.dept,m.pos].join(" ").toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+}
+
+/* ---------- render ---------- */
+function renderCards(){
+  var total=machines.length,used=machines.filter(isUsed).length,free=total-used;
+  var pct=total?Math.round(used*100/total):0;
+  var IC={t:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    u:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+    f:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'};
+  $("cards").innerHTML=
+   '<div class="card stat"><span class="ico">'+IC.t+'</span><div><div class="n">'+total+'</div><div class="l">คอมพิวเตอร์ทั้งหมด</div></div></div>'+
+   '<div class="card stat warn"><span class="ico">'+IC.u+'</span><div style="flex:1"><div class="n">'+used+'</div><div class="l">เครื่องที่มีคนจอง</div><div class="bar"><i style="width:'+pct+'%"></i></div></div></div>'+
+   '<div class="card stat ok"><span class="ico">'+IC.f+'</span><div><div class="n">'+free+'</div><div class="l">เครื่องว่าง</div></div></div>';
+}
+function renderSum(){
+  var total=machines.length,used=machines.filter(isUsed).length,free=total-used;
+  var pc=function(n){return total?(n*100/total).toFixed(1)+"%":"-";};
+  $("sumTable").innerHTML='<thead><tr><th>รายการ</th><th>จำนวน (เครื่อง)</th><th>สัดส่วน</th></tr></thead><tbody>'+
+    '<tr data-rk="free"><td>เครื่องที่ยังว่าง</td><td>'+free+'</td><td>'+pc(free)+'</td></tr>'+
+    '<tr data-rk="used"><td>เครื่องที่มีคนจองแล้ว</td><td>'+used+'</td><td>'+pc(used)+'</td></tr></tbody>'+
+    '<tfoot><tr data-rk="total"><td>รวมทั้งหมด</td><td>'+total+'</td><td>'+(total?"100%":"-")+'</td></tr></tfoot>';
+}
+function renderDepts(){
+  var rows=depts().map(function(d){
+    var l=machines.filter(function(m){return m.dept===d;}),u=l.filter(isUsed).length;
+    return '<tr data-rk="'+esc(d)+'"><td>'+esc(d)+'</td><td class="num">'+l.length+'</td><td class="num">'+u+'</td><td class="num">'+(l.length-u)+'</td></tr>';
+  }).join("");
+  $("deptTable").innerHTML='<thead><tr><th>แผนก</th><th class="num">ทั้งหมด</th><th class="num">มีคนจอง</th><th class="num">ว่าง</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr data-rk="total"><td>รวม</td><td class="num">'+machines.length+'</td><td class="num">'+machines.filter(isUsed).length+'</td><td class="num">'+machines.filter(function(m){return !isUsed(m);}).length+'</td></tr></tfoot>';
+}
+function renderFilters(){
+  var cur=state.dept;
+  $("deptSel").innerHTML='<option value="">ทุกแผนก</option>'+depts().map(function(d){return '<option'+(d===cur?' selected':'')+' value="'+esc(d)+'">'+esc(d)+'</option>';}).join("");
+  $("deptList").innerHTML=depts().map(function(d){return '<option value="'+esc(d)+'">';}).join("");
+  $("userList").innerHTML=users().map(function(u){return '<option value="'+esc(u)+'">';}).join("");
+}
+function progTags(m){return (m.progs||[]).map(function(p){return '<span class="tag">'+esc(p)+'</span>';}).join("")||'<span class="muted">-</span>';}
+
+function renderMachines(){
+  var list=filtered();
+  $("count").textContent="แสดง "+list.length+" จาก "+machines.length+" เครื่อง";
+  if(!list.length){$("view").innerHTML='<div class="empty">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</div>';return;}
+  var rows=list.map(function(m){
+    var i=machines.indexOf(m),used=isUsed(m);
+    return '<tr data-rk="'+esc(m.asset)+'"><td><b>'+esc(m.asset)+'</b><div class="muted small">'+esc(m.type)+(m.mon?' · จอ '+esc(m.mon):'')+(m.ups?' · UPS '+esc(m.ups):'')+'</div></td>'+
+      '<td>'+esc(m.dept)+'</td><td>'+progTags(m)+'</td>'+
+      '<td>'+(used?'<span class="badge used">มีคนจอง</span>':'<span class="badge free">ว่าง</span>')+'</td>'+
+      '<td>'+(used?esc(m.user)+'<div class="muted small">'+esc(m.pos)+(m.date?' · จองเมื่อ '+esc(m.date):'')+'</div>':'<span class="muted">-</span>')+
+      (m.note?'<div class="muted small">'+esc(m.note)+'</div>':'')+'</td>'+
+      '<td class="actions">'+(used?'<button class="sm danger" data-a="cancel" data-i="'+i+'">ยกเลิกจอง</button>':'<button class="sm primary" data-a="reserve" data-i="'+i+'">จอง</button>')+
+      '<button class="sm" data-a="edit" data-i="'+i+'">แก้ไข</button><button class="sm danger" data-a="del" data-i="'+i+'">ลบ</button></td></tr>';
+  }).join("");
+  $("view").innerHTML='<table><thead><tr><th>รหัสเครื่อง</th><th>แผนก</th><th>โปรแกรมเพิ่มเติม</th><th>สถานะ</th><th>ผู้ใช้งาน / หมายเหตุ</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+
+function renderUsers(){
+  var map={};
+  filtered().forEach(function(m){
+    if(!isUsed(m))return;
+    var k=m.user.trim();(map[k]=map[k]||[]).push(m);
+  });
+  var names=Object.keys(map).sort();
+  $("count").textContent="ผู้ใช้งาน "+names.length+" คน";
+  if(!names.length){$("view").innerHTML='<div class="empty">ไม่พบผู้ใช้งานที่ตรงกับเงื่อนไข</div>';return;}
+  var rows=names.map(function(n,idx){
+    var l=map[n];
+    var pos=l.map(function(m){return m.pos;}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(", ");
+    var ds=l.map(function(m){return m.dept;}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(", ");
+    var mc=l.map(function(m){return '<span class="tag">'+esc(m.asset)+(m.type==="Notebook"?' (NB)':'')+'</span>';}).join("");
+    var em=l.map(function(m){return m.email;}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(", ");
+    return '<tr data-rk="'+esc(n)+'"><td class="num">'+(idx+1)+'</td><td><b>'+esc(n)+'</b></td><td>'+esc(pos)+'</td><td>'+esc(ds)+'</td><td>'+mc+'</td><td class="num">'+l.length+'</td><td class="muted small">'+esc(em)+'</td></tr>';
+  }).join("");
+  $("view").innerHTML='<table><thead><tr><th class="num">#</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>แผนก</th><th>เครื่องที่ใช้</th><th class="num">จำนวน</th><th>อีเมล</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+
+function render(){
+  renderCards();renderSum();renderDepts();renderFilters();
+  $("tabMachines").classList.toggle("active",state.tab==="machines");
+  $("tabUsers").classList.toggle("active",state.tab==="users");
+  $("view").setAttribute("data-tbl",state.tab);
+  if(state.tab==="machines")renderMachines();else renderUsers();
+  if(typeof paintHL==="function")paintHL();
+}
+
+/* ---------- edit dialog ---------- */
+function buildProgBoxes(sel){
+  var all=PROGRAMS.slice();
+  (sel||[]).forEach(function(p){if(all.indexOf(p)<0)all.push(p);});
+  $("eProgs").innerHTML=all.map(function(p){
+    return '<label><input type="checkbox" value="'+esc(p)+'"'+((sel||[]).indexOf(p)>=0?' checked':'')+'> '+esc(p)+'</label>';
+  }).join("");
+}
+function openEdit(i){
+  editing=i;
+  var m=i==null?{asset:"",type:"PC",mon:"",ups:"",dept:"",progs:[],user:"",pos:"",email:"",note:""}:machines[i];
+  $("editTitle").textContent=i==null?"เพิ่มเครื่อง":"แก้ไขข้อมูลเครื่อง "+m.asset;
+  $("eAsset").value=m.asset;$("eType").value=m.type;$("eMon").value=m.mon||"";$("eUps").value=m.ups||"";
+  $("eDept").value=m.dept||"";$("eUser").value=m.user||"";$("ePos").value=m.pos||"";$("eEmail").value=m.email||"";$("eNote").value=m.note||"";
+  buildProgBoxes(m.progs);$("eErr").textContent="";
+  $("dlgEdit").showModal();$("eAsset").focus();
+}
+$("fEdit").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var asset=$("eAsset").value.trim();
+  if(!asset){$("eErr").textContent="กรุณากรอกรหัสทรัพย์สิน";return;}
+  var dup=machines.some(function(m,i){return i!==editing&&m.asset.toLowerCase()===asset.toLowerCase();});
+  if(dup){$("eErr").textContent="รหัสทรัพย์สิน "+asset+" มีอยู่ในระบบแล้ว";return;}
+  var progs=[].slice.call($("eProgs").querySelectorAll("input:checked")).map(function(c){return c.value;});
+  var old=editing==null?null:machines[editing];
+  var user=$("eUser").value.trim();
+  var rec={asset:asset,type:$("eType").value,mon:$("eMon").value.trim(),ups:$("eUps").value.trim(),dept:$("eDept").value.trim(),
+    progs:progs,user:user,pos:user?$("ePos").value.trim():"",email:user?$("eEmail").value.trim():"",note:$("eNote").value.trim(),
+    date:user?((old&&old.user===user&&old.date)?old.date:today()):""};
+  if(editing==null)machines.push(rec);else machines[editing]=rec;
+  save();$("dlgEdit").close();render();
+});
+$("eCancel").onclick=function(){$("dlgEdit").close();};
+
+/* ---------- reserve ---------- */
+function openReserve(i){
+  reserving=i;var m=machines[i];
+  $("resTitle").textContent="จองเครื่อง "+m.asset+(m.dept?" ("+m.dept+")":"");
+  $("rUser").value="";$("rPos").value="";$("rEmail").value="";$("rNote").value=m.note||"";$("rErr").textContent="";
+  $("dlgRes").showModal();$("rUser").focus();
+}
+$("rUser").addEventListener("change",function(){ // เติมตำแหน่ง/อีเมลจากพนักงานที่มีอยู่
+  var n=$("rUser").value.trim();
+  var f=machines.filter(function(m){return isUsed(m)&&m.user.trim()===n;})[0];
+  if(f){if(!$("rPos").value)$("rPos").value=f.pos||"";if(!$("rEmail").value)$("rEmail").value=f.email||"";}
+});
+$("fRes").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var n=$("rUser").value.trim();
+  if(!n){$("rErr").textContent="กรุณากรอกชื่อพนักงาน";return;}
+  var m=machines[reserving];
+  m.user=n;m.pos=$("rPos").value.trim();m.email=$("rEmail").value.trim();m.note=$("rNote").value.trim();m.date=today();
+  save();$("dlgRes").close();render();
+});
+$("rCancel").onclick=function(){$("dlgRes").close();};
+
+/* ---------- actions ---------- */
+$("view").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-a]");if(!b)return;
+  var i=+b.getAttribute("data-i"),a=b.getAttribute("data-a"),m=machines[i];
+  if(a==="reserve")openReserve(i);
+  else if(a==="edit")openEdit(i);
+  else if(a==="cancel"){
+    if(confirm("ยกเลิกการจองเครื่อง "+m.asset+" ของ "+m.user+" ?")){m.user="";m.pos="";m.email="";m.date="";save();render();}
+  }else if(a==="del"){
+    if(confirm("ลบเครื่อง "+m.asset+" ออกจากระบบ ?")){machines.splice(i,1);save();render();}
+  }
+});
+$("btnAdd").onclick=function(){openEdit(null);};
+$("btnReset").onclick=function(){
+  if(confirm("ล้างข้อมูลที่แก้ไขทั้งหมดและกลับไปใช้ข้อมูลเริ่มต้นจากไฟล์ Excel ?")){machines=clone(DEFAULT);save();render();}
+};
+$("tabMachines").onclick=function(){state.tab="machines";render();};
+$("tabUsers").onclick=function(){state.tab="users";render();};
+$("q").addEventListener("input",function(){state.q=this.value;render();});
+$("deptSel").addEventListener("change",function(){state.dept=this.value;render();});
+$("chips").addEventListener("click",function(ev){
+  var b=ev.target.closest("button[data-f]");if(!b)return;
+  state.filter=b.getAttribute("data-f");
+  [].forEach.call($("chips").children,function(c){c.classList.toggle("active",c===b);});
+  render();
+});
+
+/* ---------- CSV ---------- */
+function cell(v){
+  var s=String(v==null?"":v);
+  if(/^[=+@\t\r-]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+function downloadCsv(name,rows){
+  var csv="\uFEFF"+rows.map(function(r){return r.map(cell).join(",");}).join("\r\n");
+  var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+$("btnCsv").onclick=function(){
+  var d=today(),rows;
+  if(state.tab==="machines"){
+    rows=[["รหัสเครื่อง","ประเภท","Monitor","UPS","แผนก","โปรแกรมเพิ่มเติม","สถานะ","ผู้ใช้งาน","ตำแหน่ง","อีเมล","วันที่จอง","หมายเหตุ"]];
+    filtered().forEach(function(m){rows.push([m.asset,m.type,m.mon,m.ups,m.dept,(m.progs||[]).join("; "),isUsed(m)?"มีคนจอง":"ว่าง",m.user,m.pos,m.email,m.date,m.note]);});
+    downloadCsv("computers_"+d+".csv",rows);
+  }else{
+    rows=[["ชื่อ-สกุล","ตำแหน่ง","แผนก","เครื่องที่ใช้","จำนวนเครื่อง","อีเมล"]];
+    var map={};filtered().forEach(function(m){if(isUsed(m))(map[m.user.trim()]=map[m.user.trim()]||[]).push(m);});
+    Object.keys(map).sort().forEach(function(n){
+      var l=map[n],u=function(k){return l.map(function(m){return m[k];}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join("; ");};
+      rows.push([n,u("pos"),u("dept"),l.map(function(m){return m.asset;}).join("; "),l.length,u("email")]);
+    });
+    downloadCsv("users_"+d+".csv",rows);
+  }
+};
+
+/* ---------- ไฮไลต์สี เซลล์/แถว/คอลัมน์ ---------- */
+var HLKEY="computer_manager_highlight_v1";
+var hl={cells:{},rows:{},cols:{},color:"#fde047",scope:"cell",erase:false,active:false};
+(function(){try{var p=JSON.parse(localStorage.getItem(HLKEY));if(p){
+  ["cells","rows","cols"].forEach(function(k){if(p[k]&&typeof p[k]==="object")Object.keys(p[k]).forEach(function(x){var v=p[k][x];if(v==="-"||/^#[0-9a-f]{6}$/i.test(v))hl[k][x]=v;});});
+  if(/^#[0-9a-f]{6}$/i.test(p.color))hl.color=p.color;if(["cell","row","col"].indexOf(p.scope)>=0)hl.scope=p.scope;}}catch(e){}})();
+function hlSave(){try{localStorage.setItem(HLKEY,JSON.stringify({cells:hl.cells,rows:hl.rows,cols:hl.cols,color:hl.color,scope:hl.scope}));}catch(e){}}
+function hlFg(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return (0.299*r+0.587*g+0.114*b)>150?"#111827":"#ffffff";}
+function paintTable(tbl,el){
+  if(!el)return;
+  [].forEach.call(el.querySelectorAll("tr"),function(tr){
+    var rk=tr.getAttribute("data-rk");
+    [].forEach.call(tr.children,function(c,i){
+      var col;
+      if(c.tagName==="TH")col=hl.cols[tbl+"|"+i];
+      else{col=hl.cells[tbl+"|"+rk+"|"+i];if(col===undefined)col=hl.rows[tbl+"|"+rk];if(col===undefined)col=hl.cols[tbl+"|"+i];if(col==="-")col=undefined;}
+      c.style.background=col||"";c.style.color=col?hlFg(col):"";
+    });
+  });
+}
+function paintHL(){paintTable("sum",$("sumTable"));paintTable("dept",$("deptTable"));paintTable(state.tab,$("view").querySelector("table"));}
+function hlClick(tbl){
+  return function(ev){
+    if(!hl.active)return;
+    var c=ev.target.closest&&ev.target.closest("td,th");if(!c)return;
+    ev.stopPropagation();ev.preventDefault();
+    var tr=c.parentNode,rk=tr.getAttribute("data-rk"),i=c.cellIndex,th=c.tagName==="TH";
+    var tk=tbl==="view"?state.tab:tbl;
+    if(hl.scope==="col"){var k=tk+"|"+i;if(hl.erase)delete hl.cols[k];else hl.cols[k]=hl.color;}
+    else if(th)return;
+    else if(hl.scope==="row"){var k2=tk+"|"+rk;if(hl.erase)delete hl.rows[k2];else hl.rows[k2]=hl.color;}
+    else{var k3=tk+"|"+rk+"|"+i;
+      if(hl.erase){if(hl.rows[tk+"|"+rk]!==undefined||hl.cols[tk+"|"+i]!==undefined)hl.cells[k3]="-";else delete hl.cells[k3];}
+      else hl.cells[k3]=hl.color;}
+    hlSave();paintHL();
+  };
+}
+$("view").addEventListener("click",hlClick("view"),true);
+$("deptTable").addEventListener("click",hlClick("dept"),true);
+$("sumTable").addEventListener("click",hlClick("sum"),true);
+function hlUi(){
+  $("hlBar").hidden=!hl.active;document.body.classList.toggle("hl-on",hl.active);
+  $("btnHl").classList.toggle("primary",hl.active);
+  $("hlColor").value=hl.color;$("hlScope").value=hl.scope;$("hlErase").checked=hl.erase;
+}
+var SW=["#fde047","#86efac","#93c5fd","#fca5a5","#d8b4fe","#fdba74"];
+$("hlSw").innerHTML=SW.map(function(c){return '<i data-c="'+c+'" style="background:'+c+'" title="'+c+'"></i>';}).join("");
+$("hlSw").addEventListener("click",function(e){var c=e.target.getAttribute&&e.target.getAttribute("data-c");if(c){hl.color=c;hl.erase=false;hlSave();hlUi();}});
+$("btnHl").onclick=function(){hl.active=!hl.active;hlUi();};
+$("hlDone").onclick=function(){hl.active=false;hlUi();};
+$("hlColor").addEventListener("input",function(){hl.color=this.value;hl.erase=false;hlSave();hlUi();});
+$("hlScope").addEventListener("change",function(){hl.scope=this.value;hlSave();});
+$("hlErase").addEventListener("change",function(){hl.erase=this.checked;});
+$("hlClear").onclick=function(){if(confirm("ล้างสีไฮไลต์ทั้งหมด?")){hl.cells={};hl.rows={};hl.cols={};hlSave();paintHL();}};
+
+/* ---------- ส่งออก Excel (.xlsx) เขียนไฟล์เองด้วย JS ล้วน ไม่ใช้ไลบรารี ---------- */
+var CRCT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){var c=0xFFFFFFFF,i;for(i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){ // files: [{name, data:Uint8Array}] แบบไม่บีบอัด
+  var enc=new TextEncoder(),parts=[],central=[],off=0,d=new Date();
+  var dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  function u16(v){return [v&255,(v>>>8)&255];}function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];}
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(dt),u16(dd),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0));
+    parts.push(new Uint8Array(lh),nm,f.data);
+    central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(dt),u16(dd),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+    off+=lh.length+nm.length+sz;
+  });
+  var csz=0;central.forEach(function(c){csz+=c.length;});
+  var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(csz),u32(off),u16(0)));
+  return parts.concat(central,[end]);
+}
+function xe(s){return String(s==null?"":s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function colL(i){var s="";i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function cssHex(name,def){try{var v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();if(/^#[0-9a-f]{6}$/i.test(v))return v.slice(1).toUpperCase();}catch(e){}return def;}
+// แถว = array ของ {v, s}  (s = สไตล์) ; v เป็นตัวเลขหรือข้อความ
+function sheetXml(rows,opt){
+  var widths=[],data="",r,c;
+  rows.forEach(function(row,ri){
+    var cells="";
+    row.forEach(function(cell,ci){
+      var v=cell.v,ref=colL(ci)+(ri+1),len=String(v==null?"":v).length;
+      widths[ci]=Math.max(widths[ci]||0,len);
+      if(typeof v==="number")cells+='<c r="'+ref+'" s="'+cell.s+'"><v>'+v+'</v></c>';
+      else cells+='<c r="'+ref+'" s="'+cell.s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';
+    });
+    data+='<row r="'+(ri+1)+'">'+cells+'</row>';
+  });
+  var cols=widths.map(function(w,i){var x=Math.max(8,Math.min(48,Math.round((w||8)*1.15+2)));return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+x+'" customWidth="1"/>';}).join("");
+  var ncol=widths.length;
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<sheetViews><sheetView workbookViewId="0"'+(opt.first?' tabSelected="1"':'')+'>'+(opt.freeze?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':'')+'</sheetView></sheetViews>'+
+    '<cols>'+cols+'</cols><sheetData>'+data+'</sheetData>'+(opt.filter&&rows.length>1?'<autoFilter ref="A1:'+colL(ncol-1)+rows.length+'"/>':'')+'</worksheet>';
+}
+function stylesXml(){
+  var thBg=cssHex("--th-bg","EEF2F7"),thFg=cssHex("--th-fg","1F2937");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+   '<fonts count="3"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FF'+thFg+'"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts>'+
+   '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF'+thBg+'"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+   '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders>'+
+   '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+   '<cellXfs count="8">'+
+   '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+   '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
+   '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'+
+   '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'+
+   '<xf numFmtId="10" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'+
+   '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>'+
+   '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+   '<xf numFmtId="10" fontId="2" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'+
+   '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+}
+function buildXlsx(){
+  var H=function(a){return a.map(function(x){return {v:x,s:1};});};
+  var T=function(v){return {v:v,s:2};},N=function(v){return {v:v,s:3};},P=function(v){return {v:v,s:4};};
+  var total=machines.length,used=machines.filter(isUsed).length,free=total-used,fr=function(n){return total?n/total:0;};
+  var sum=[H(["รายการ","จำนวน (เครื่อง)","สัดส่วน"]),
+    [T("เครื่องที่ยังว่าง"),N(free),P(fr(free))],[T("เครื่องที่มีคนจองแล้ว"),N(used),P(fr(used))],
+    [{v:"รวมทั้งหมด",s:5},{v:total,s:6},{v:total?1:0,s:7}],[{v:"",s:0}],H(["แผนก","ทั้งหมด","มีคนจอง","ว่าง"])];
+  depts().forEach(function(d){var l=machines.filter(function(m){return m.dept===d;}),u=l.filter(isUsed).length;sum.push([T(d),N(l.length),N(u),N(l.length-u)]);});
+  sum.push([{v:"รวม",s:5},{v:total,s:6},{v:used,s:6},{v:free,s:6}]);
+  var mrows=[H(["รหัสเครื่อง","ประเภท","Monitor","UPS","แผนก","โปรแกรมเพิ่มเติม","สถานะ","ผู้ใช้งาน","ตำแหน่ง","อีเมล","วันที่จอง","หมายเหตุ"])];
+  machines.forEach(function(m){mrows.push([T(m.asset),T(m.type),T(m.mon||""),T(m.ups||""),T(m.dept||""),T((m.progs||[]).join(", ")),T(isUsed(m)?"มีคนจอง":"ว่าง"),T(m.user||""),T(m.pos||""),T(m.email||""),T(m.date||""),T(m.note||"")]);});
+  var map={};machines.forEach(function(m){if(isUsed(m))(map[m.user.trim()]=map[m.user.trim()]||[]).push(m);});
+  var urows=[H(["ชื่อ-สกุล","ตำแหน่ง","แผนก","เครื่องที่ใช้","จำนวนเครื่อง","อีเมล"])];
+  Object.keys(map).sort().forEach(function(n){var l=map[n],u=function(k){return l.map(function(m){return m[k];}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(", ");};
+    urows.push([T(n),T(u("pos")),T(u("dept")),T(l.map(function(m){return m.asset;}).join(", ")),N(l.length),T(u("email"))]);});
+  var enc=new TextEncoder(),X=function(s){return enc.encode(s);},hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var names=["สรุป","รายการเครื่อง","รายชื่อผู้ใช้งาน"];
+  return zipStore([
+    {name:"[Content_Types].xml",data:X(hd+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>')},
+    {name:"_rels/.rels",data:X(hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+    {name:"xl/workbook.xml",data:X(hd+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+names.map(function(n,i){return '<sheet name="'+xe(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")+'</sheets></workbook>')},
+    {name:"xl/_rels/workbook.xml.rels",data:X(hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+names.map(function(n,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")+'<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+    {name:"xl/styles.xml",data:X(stylesXml())},
+    {name:"xl/worksheets/sheet1.xml",data:X(sheetXml(sum,{first:true}))},
+    {name:"xl/worksheets/sheet2.xml",data:X(sheetXml(mrows,{freeze:true,filter:true}))},
+    {name:"xl/worksheets/sheet3.xml",data:X(sheetXml(urows,{freeze:true,filter:true}))}
+  ]);
+}
+$("btnXlsx").onclick=function(){
+  var blob=new Blob(buildXlsx(),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="computers_"+today()+".xlsx";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+};
+
+/* ---------- PDF (พิมพ์ → บันทึกเป็น PDF) ---------- */
+function thaiDate(){try{return new Date().toLocaleDateString("th-TH-u-ca-buddhist",{day:"numeric",month:"long",year:"numeric"});}catch(e){return today();}}
+var PDFKEY="computer_manager_pdf_v1";
+function pdfPrefs(){var d={color:"#1d4ed8",th:"#e8e8e8",stamp:true,title:{machines:"",users:""}};
+  try{var p=JSON.parse(localStorage.getItem(PDFKEY));if(p){if(/^#[0-9a-f]{6}$/i.test(p.color))d.color=p.color;if(/^#[0-9a-f]{6}$/i.test(p.th))d.th=p.th;d.stamp=p.stamp!==false;
+    if(p.title&&typeof p.title==="object"){d.title.machines=String(p.title.machines||"").slice(0,120);d.title.users=String(p.title.users||"").slice(0,120);}}}catch(e){}
+  return d;}
+function defTitle(){return state.tab==="machines"?"รายการคอมพิวเตอร์":"รายชื่อผู้ใช้งานคอมพิวเตอร์";}
+function fgFor(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return (0.299*r+0.587*g+0.114*b)>150?"#000000":"#ffffff";}
+function stampNow(){var d=new Date(),a,b;
+  try{a=d.toLocaleDateString("th-TH-u-ca-buddhist",{weekday:"long",day:"numeric",month:"long",year:"numeric"});b=d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"})+" น.";}
+  catch(e){a=today();b=d.toLocaleTimeString();}
+  return [a,b];}
+$("btnPdf").onclick=function(){
+  var p=pdfPrefs();
+  $("pTitle").value=p.title[state.tab]||defTitle();$("pColor").value=p.color;$("pTh").value=p.th;$("pStamp").checked=p.stamp;
+  $("dlgPdf").showModal();
+};
+$("pCancel").onclick=function(){$("dlgPdf").close();};
+$("fPdf").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var p=pdfPrefs(),title=$("pTitle").value.trim()||defTitle();
+  p.color=$("pColor").value;p.th=$("pTh").value;p.stamp=$("pStamp").checked;p.title[state.tab]=title;
+  try{localStorage.setItem(PDFKEY,JSON.stringify(p));}catch(e){}
+  $("dlgPdf").close();
+  var pa=$("printArea");
+  pa.style.setProperty("--pr-title",p.color);pa.style.setProperty("--pr-th",p.th);pa.style.setProperty("--pr-thfg",fgFor(p.th));
+  var list=filtered(),h,used=machines.filter(isUsed).length,st=stampNow();
+  var desc=[state.filter==="free"?"เฉพาะเครื่องว่าง":state.filter==="used"?"เฉพาะเครื่องที่มีคนจอง":"ทุกสถานะ",state.dept?"แผนก "+state.dept:"ทุกแผนก"];
+  if(state.q.trim())desc.push('ค้นหา "'+state.q.trim()+'"');
+  h='<div class="pr-top"><div><h1>'+esc(title)+'</h1><p>Burapa Power Plant Project · ทั้งหมด '+machines.length+' เครื่อง · มีคนจอง '+used+' · ว่าง '+(machines.length-used)+'<br>เงื่อนไข: '+esc(desc.join(" / "))+'</p></div>'+
+    (p.stamp?'<div class="pr-stamp">'+esc(st[0])+'<b>'+esc(st[1])+'</b></div>':'')+'</div>';
+  if(state.tab==="machines"){
+    h+='<table><thead><tr><th>#</th><th>รหัสเครื่อง</th><th>ประเภท</th><th>แผนก</th><th>โปรแกรมเพิ่มเติม</th><th>สถานะ</th><th>ผู้ใช้งาน</th><th>ตำแหน่ง</th><th>หมายเหตุ</th></tr></thead><tbody>'+
+     list.map(function(m,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(m.asset)+'</td><td>'+esc(m.type)+'</td><td>'+esc(m.dept)+'</td><td>'+esc((m.progs||[]).join(", "))+'</td><td>'+(isUsed(m)?"มีคนจอง":"ว่าง")+'</td><td>'+esc(m.user)+'</td><td>'+esc(m.pos)+'</td><td>'+esc(m.note)+'</td></tr>';}).join("")+'</tbody></table>';
+  }else{
+    var map={};list.forEach(function(m){if(isUsed(m))(map[m.user.trim()]=map[m.user.trim()]||[]).push(m);});
+    var ns=Object.keys(map).sort();
+    h+='<table><thead><tr><th>#</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>แผนก</th><th>เครื่องที่ใช้</th><th>จำนวน</th></tr></thead><tbody>'+
+     ns.map(function(n,i){var l=map[n];var u=function(k){return l.map(function(m){return m[k];}).filter(function(v,x,a){return v&&a.indexOf(v)===x;}).join(", ");};
+       return '<tr><td>'+(i+1)+'</td><td>'+esc(n)+'</td><td>'+esc(u("pos"))+'</td><td>'+esc(u("dept"))+'</td><td>'+esc(l.map(function(m){return m.asset;}).join(", "))+'</td><td>'+l.length+'</td></tr>';}).join("")+'</tbody></table>';
+  }
+  pa.innerHTML=h;
+  window.print();
+});
+window.addEventListener("afterprint",function(){$("printArea").innerHTML="";});
+
+hlUi();render();
+})();
+</script>
+<script src="settings.js"></script>
+</body>
+</html>
